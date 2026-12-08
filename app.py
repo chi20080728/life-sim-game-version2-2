@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from share_card import make_card
 from life_engine import (LifeGame, Decisions, PHASES, STRATEGIES, simulate,
                          START_AGE, END_AGE)
 
@@ -149,6 +150,25 @@ def show_ending(g):
         st.subheader("📖 你的人生大事記")
         for age, text in e["timeline"]:
             st.write(f"**{age} 歲**　{text}")
+
+    # ---- 分享用的人生成績單 ----
+    st.subheader("📸 我的人生成績單（可儲存、分享）")
+    png, font_ok = make_card(e, g.background)
+    c_img, c_txt = st.columns([1, 1])
+    with c_img:
+        st.image(png, width=420)
+    with c_txt:
+        st.download_button("⬇️ 下載成績單圖片", png, file_name="life_card.png",
+                           mime="image/png", type="primary")
+        st.caption("手機：長按圖片就能儲存；電腦：按上面的下載按鈕。"
+                   "存好之後，就能貼到 Instagram 限動、LINE 或 Threads 分享。")
+        share_text = (f"我在《理財人生模擬》走完了 22 到 60 歲的人生，結局是「{e['title']}」！"
+                      f"最終淨資產 {e['net_worth']:,.0f} 萬，解鎖 {len(e['achievements'])} 個成就。"
+                      "你也來挑戰看看，你會走到哪一種結局？ #理財人生模擬 #財金系")
+        st.markdown("**📝 分享文案**（按右上角的複製鈕）")
+        st.code(share_text, language=None)
+        if not font_ok:
+            st.warning("圖片的中文字型沒有載入，文字可能顯示成方框。請確認 GitHub 儲存庫有 packages.txt。")
     show_charts(g)
     if st.button("🔄 再玩一次", type="primary"):
         new_game()
